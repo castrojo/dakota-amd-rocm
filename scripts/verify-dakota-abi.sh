@@ -39,6 +39,9 @@ if [ "$collisions" -gt 0 ]; then
 fi
 echo "Zero /usr file collisions."
 
+echo "=== Dakota libdrm layout ==="
+find /usr/lib -name 'libdrm*' 2>/dev/null || true
+
 echo "=== Checking ldd for all ELF binaries and shared libraries ==="
 missing=0
 while IFS= read -r -d '' obj; do
@@ -49,6 +52,8 @@ while IFS= read -r -d '' obj; do
         grep 'not found' <<< "$out" >&2
         missing=$((missing + 1))
       fi
+    elif grep -qE 'not a dynamic executable|statically linked' <<< "$out"; then
+      echo "SKIP static ELF: $obj"
     else
       echo "ldd failed for $obj: $out" >&2
       missing=$((missing + 1))

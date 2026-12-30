@@ -42,6 +42,10 @@ sources:
   ref: 3420a460049b4dad7e793484f21bd4522a01fbdcd298727964a03feec0de4788
   filename: rocminfo.deb
 - kind: remote
+  url: radeon_repo:rocm/apt/7.2.4/pool/main/r/rocprofiler-register7.2.4/rocprofiler-register7.2.4_0.6.0.70204-93~24.04_amd64.deb
+  ref: db13f2ae7c6239aaaaaaf811b627e14b3694633d398905a47ace9fd4afa8cc93
+  filename: rocprofiler-register.deb
+- kind: remote
   url: radeon_repo:rocm/apt/7.2.4/pool/main/a/amd-smi-lib7.2.4/amd-smi-lib7.2.4_26.2.2.70204-93~24.04_amd64.deb
   ref: 7d569f375a1b92b348af1133f535752ff35c0c9ac289c76fbcbe35cdb65f55db
   filename: amd-smi-lib.deb
@@ -71,6 +75,7 @@ build-depends:
 - freedesktop-sdk.bst:components/tar.bst
 - freedesktop-sdk.bst:components/xz.bst
 - freedesktop-sdk.bst:components/zstd.bst
+- freedesktop-sdk.bst:extensions/mesa/libdrm.bst
 - amd-rocm/clinfo.bst
 - amd-rocm/lshw.bst
 
@@ -94,7 +99,7 @@ config:
         *)     tar -xf "$data_tar" -C "$dst" ;;
       esac
     }
-    for d in comgr hip-runtime-amd hsa-rocr rocm-device-libs rocm-opencl rocminfo amd-smi-lib amd-container-toolkit lact-headless; do
+    for d in comgr hip-runtime-amd hsa-rocr rocm-device-libs rocm-opencl rocminfo rocprofiler-register amd-smi-lib amd-container-toolkit lact-headless; do
       extract_deb "${d}.deb" "_unpack/${d}"
     done
 
@@ -148,6 +153,7 @@ config:
       "hip-runtime-amd:libamdhip64.so" \
       "hsa-rocr:libhsa-runtime64.so" \
       "rocm-opencl:libamdocl64.so" \
+      "rocprofiler-register:librocprofiler-register.so" \
       "amd-smi-lib:libamd_smi.so"
     do
       pkg="${pkg_pat%%:*}"
@@ -162,6 +168,20 @@ config:
         exit 1
       fi
     done
+
+    # Dakota-matching libdrm_amdgpu (lives under GL/default/lib on FSDK mesa extension)
+    found_drm=0
+    for drm_dir in /usr/lib/x86_64-linux-gnu/GL/default/lib /usr/lib/x86_64-linux-gnu; do
+      if compgen -G "${drm_dir}/libdrm_amdgpu.so*" >/dev/null; then
+        cp -a "${drm_dir}/libdrm_amdgpu.so"* "$libdir/"
+        found_drm=1
+        break
+      fi
+    done
+    if [ "$found_drm" -ne 1 ]; then
+      echo "ERROR: Could not find libdrm_amdgpu.so* in sandbox" >&2
+      exit 1
+    fi
 
     # ROCm device bitcode libraries
     bitcode_dir="$(find _unpack/rocm-device-libs -type d -path '*/amdgcn/bitcode' | head -n1)"

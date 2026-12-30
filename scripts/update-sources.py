@@ -313,6 +313,7 @@ def track_rocm() -> None:
         ("rocm-device-libs", f"rocm-device-libs{rocm_ver}"),
         ("rocm-opencl", f"rocm-opencl{rocm_ver}"),
         ("rocminfo", f"rocminfo{rocm_ver}"),
+        ("rocprofiler-register", f"rocprofiler-register{rocm_ver}"),
         ("amd-smi-lib", f"amd-smi-lib{rocm_ver}"),
     )
     for stem, pkg_name in rocm_map:
@@ -473,8 +474,8 @@ def check_pins() -> None:
 
     sysext_text = sysext_path.read_text(encoding="utf-8")
     refs = re.findall(r"^  ref: ([0-9a-f]{64})$", sysext_text, re.MULTILINE)
-    if len(refs) != 10:
-        raise SystemExit(f"Expected 10 SHA-256 source pins in elements/{SYSEXT_EL}, found {len(refs)}")
+    if len(refs) != 11:
+        raise SystemExit(f"Expected 11 SHA-256 source pins in elements/{SYSEXT_EL}, found {len(refs)}")
     v = _parse_rocm_versions(sysext_text)
 
     version_str = (ROOT / "VERSION").read_text(encoding="utf-8").strip().removeprefix("v")

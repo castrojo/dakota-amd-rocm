@@ -79,6 +79,8 @@ for required in \
   '^/usr/lib/x86_64-linux-gnu/libamdhip64\.so' \
   '^/usr/lib/x86_64-linux-gnu/libhsa-runtime64\.so' \
   '^/usr/lib/x86_64-linux-gnu/libamdocl64\.so' \
+  '^/usr/lib/x86_64-linux-gnu/librocprofiler-register\.so' \
+  '^/usr/lib/x86_64-linux-gnu/libdrm_amdgpu\.so' \
   '^/usr/lib/x86_64-linux-gnu/libamd_smi\.so' \
   '^/usr/lib/x86_64-linux-gnu/GL/default/OpenCL/vendors/amdocl64\.icd$' \
   '^/usr/lib/systemd/system/amd-ctk-cdi\.service$' \
