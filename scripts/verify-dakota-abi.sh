@@ -67,7 +67,7 @@ fi
 echo "All ELF binaries and shared libraries resolve cleanly against Dakota + bundled sysext libs."
 
 echo "=== Smoke-testing standalone CLI binaries ==="
-"$STAGE_DIR/usr/bin/amd-ctk" --version
+"$STAGE_DIR/usr/bin/amd-ctk" version
 "$STAGE_DIR/usr/bin/amdgpu_top" --version
 "$STAGE_DIR/usr/bin/lact" --version
 "$STAGE_DIR/usr/bin/lshw" -version
