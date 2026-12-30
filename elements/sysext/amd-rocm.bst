@@ -94,10 +94,10 @@ config:
       local data_tar
       data_tar="$(ls _deb/data.tar.* | head -n1)"
       case "$data_tar" in
-        *.zst) zstd -dc "$data_tar" | tar -xf - -C "$dst" ;;
-        *.xz)  xz -dc "$data_tar" | tar -xf - -C "$dst" ;;
-        *.gz)  tar -xzf "$data_tar" -C "$dst" ;;
-        *)     tar -xf "$data_tar" -C "$dst" ;;
+        *.zst) zstd -dc "$data_tar" | tar --no-same-owner -xf - -C "$dst" ;;
+        *.xz)  xz -dc "$data_tar" | tar --no-same-owner -xf - -C "$dst" ;;
+        *.gz)  tar --no-same-owner -xzf "$data_tar" -C "$dst" ;;
+        *)     tar --no-same-owner -xf "$data_tar" -C "$dst" ;;
       esac
     }
     for d in comgr hip-runtime-amd hsa-rocr rocm-device-libs rocm-opencl rocminfo rocprofiler-register amd-smi-lib amd-container-toolkit lact-headless; do
