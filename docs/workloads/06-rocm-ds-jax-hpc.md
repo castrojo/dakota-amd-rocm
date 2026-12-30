@@ -27,7 +27,7 @@ done
 ## Single-GPU Smoke Test (JAX on ROCm XLA)
 
 ```bash {"name":"rocm-ds-gpu-smoke","tag":"gpu-smoke,rocm-ds","interactive":"false"}
-podman run --rm --device amd.com/gpu=all --group-add keep-groups --ipc=host \
+podman run --rm -i --device amd.com/gpu=all --group-add keep-groups --ipc=host \
   docker.io/rocm/jax:rocm10.2.0_ubuntu26.04_py3.14_jax_release_0.11.2 \
   python3 - <<'EOF'
 import jax, jax.numpy as jnp

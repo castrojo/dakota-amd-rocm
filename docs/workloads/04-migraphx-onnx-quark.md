@@ -26,7 +26,7 @@ done
 ## Single-GPU Smoke Test (ONNX Runtime Execution Providers)
 
 ```bash {"name":"migraphx-gpu-smoke","tag":"gpu-smoke,migraphx","interactive":"false"}
-podman run --rm --device amd.com/gpu=all --group-add keep-groups \
+podman run --rm -i --device amd.com/gpu=all --group-add keep-groups \
   docker.io/rocm/onnxruntime:rocm7.2.4_ub24.04_ort1.23_torch2.10.0 \
   python3 - <<'EOF'
 import onnxruntime as ort

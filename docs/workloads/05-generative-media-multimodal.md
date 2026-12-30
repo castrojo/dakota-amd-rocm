@@ -67,7 +67,7 @@ echo "ComfyUI ROCm Quadlet dry-run OK"
 ## Single-GPU Smoke Test (AOTriton SDPA Attention)
 
 ```bash {"name":"multimodal-gpu-smoke","tag":"gpu-smoke,multimodal","interactive":"false"}
-podman run --rm --device amd.com/gpu=all --group-add keep-groups --ipc=host \
+podman run --rm -i --device amd.com/gpu=all --group-add keep-groups --ipc=host \
   -e TORCH_ROCM_AOTRITON_ENABLE_EXPERIMENTAL=1 \
   docker.io/rocm/pytorch:rocm7.14.1_ubuntu26.04_py3.14_pytorch_release_2.12.0 \
   python3 - <<'EOF'

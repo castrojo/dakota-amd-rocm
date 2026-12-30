@@ -42,6 +42,7 @@ podman run --rm --device amd.com/gpu=all --group-add keep-groups \
     cat > /tmp/saxpy.hip <<EOF
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <vector>
 #include <hip/hip_runtime.h>
 
@@ -51,25 +52,31 @@ __global__ void saxpy(int n, float a, const float *x, float *y) {
 }
 
 int main() {
+  auto ck = [](hipError_t e) {
+    if (e != hipSuccess) {
+      std::fprintf(stderr, "HIP error: %s\n", hipGetErrorString(e));
+      std::exit(1);
+    }
+  };
   const int n = 1 << 16;
   std::vector<float> hx(n, 1.0f), hy(n, 2.0f);
   float *dx = nullptr, *dy = nullptr;
-  hipMalloc(&dx, n * sizeof(float));
-  hipMalloc(&dy, n * sizeof(float));
-  hipMemcpy(dx, hx.data(), n * sizeof(float), hipMemcpyHostToDevice);
-  hipMemcpy(dy, hy.data(), n * sizeof(float), hipMemcpyHostToDevice);
+  ck(hipMalloc(&dx, n * sizeof(float)));
+  ck(hipMalloc(&dy, n * sizeof(float)));
+  ck(hipMemcpy(dx, hx.data(), n * sizeof(float), hipMemcpyHostToDevice));
+  ck(hipMemcpy(dy, hy.data(), n * sizeof(float), hipMemcpyHostToDevice));
   hipLaunchKernelGGL(saxpy, dim3((n + 255) / 256), dim3(256), 0, 0, n, 2.0f, dx, dy);
-  hipDeviceSynchronize();
-  hipMemcpy(hy.data(), dy, n * sizeof(float), hipMemcpyDeviceToHost);
-  hipFree(dx);
-  hipFree(dy);
+  ck(hipDeviceSynchronize());
+  ck(hipMemcpy(hy.data(), dy, n * sizeof(float), hipMemcpyDeviceToHost));
+  ck(hipFree(dx));
+  ck(hipFree(dy));
   float max_err = 0.0f;
   for (int i = 0; i < n; ++i) max_err = std::fmax(max_err, std::fabs(hy[i] - 4.0f));
   printf("HIP SAXPY max error: %f\n", max_err);
   return max_err < 1e-5f ? 0 : 1;
 }
 EOF
-    hipcc -O2 /tmp/saxpy.hip -o /tmp/saxpy
+    hipcc -O2 -Wl,-rpath,/opt/rocm/lib /tmp/saxpy.hip -o /tmp/saxpy
     /tmp/saxpy
   '
 ```
@@ -91,9 +98,9 @@ podman run --rm -v "$PWD":/workspace -w /workspace \
 Modern AI kernel engineers iterate in Python with **OpenAI Triton** (`@triton.jit`), drop down to **Composable Kernel (CK)** for templated HIP GEMM/conv fusion, and consume **AITER** (*AI Tensor Engine for ROCm*) for fused attention and MoE operators:
 
 ```bash {"name":"hip-triton-kernel","tag":"hip","excludeFromRunAll":"true","interactive":"false"}
-podman run --rm --device amd.com/gpu=all --group-add keep-groups --ipc=host \
+podman run --rm -i --device amd.com/gpu=all --group-add keep-groups --ipc=host \
   docker.io/rocm/pytorch:rocm7.14.1_ubuntu26.04_py3.14_pytorch_release_2.12.0 \
-  python3 - <<'EOF'
+  bash -euo pipefail -c 'cat > /tmp/triton_add.py && python3 /tmp/triton_add.py' <<'EOF'
 import torch, triton, triton.language as tl
 
 @triton.jit

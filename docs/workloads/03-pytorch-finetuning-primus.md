@@ -46,10 +46,10 @@ GroupAdd=keep-groups
 PodmanArgs=--ipc=host --ulimit memlock=-1 --ulimit stack=67108864
 PublishPort=127.0.0.1:8888:8888
 Volume=%h/unsloth-workspace:/workspace
-Volume=%h/.cache/huggingface:/root/.cache/huggingface
+Volume=%h/.cache/huggingface:/workspace/.cache/huggingface
 Volume=%h/.cache/miopen/db:/root/.config/miopen
 Volume=%h/.cache/miopen/cache:/root/.cache/miopen
-Volume=%h/.cache/triton:/root/.triton
+Volume=%h/.cache/triton:/workspace/.cache/triton
 
 [Service]
 Restart=on-failure
@@ -64,7 +64,7 @@ echo "Unsloth ROCm Quadlet dry-run OK"
 ## Single-GPU Smoke Test (ROCm PyTorch & BF16 GEMM)
 
 ```bash {"name":"pytorch-gpu-smoke","tag":"gpu-smoke,pytorch","interactive":"false"}
-podman run --rm --device amd.com/gpu=all --group-add keep-groups --ipc=host \
+podman run --rm -i --device amd.com/gpu=all --group-add keep-groups --ipc=host \
   docker.io/rocm/pytorch:rocm7.14.1_ubuntu26.04_py3.14_pytorch_release_2.12.0 \
   python3 - <<'EOF'
 import time, torch
@@ -99,17 +99,17 @@ podman run --rm -it \
   --ipc=host --ulimit memlock=-1 --ulimit stack=67108864 \
   -p 127.0.0.1:8888:8888 \
   -v "$HOME/unsloth-workspace":/workspace -w /workspace \
-  -v "$HOME/.cache/huggingface":/root/.cache/huggingface \
+  -v "$HOME/.cache/huggingface":/workspace/.cache/huggingface \
   -v "$HOME/.cache/miopen/db":/root/.config/miopen \
   -v "$HOME/.cache/miopen/cache":/root/.cache/miopen \
-  -v "$HOME/.cache/triton":/root/.triton \
+  -v "$HOME/.cache/triton":/workspace/.cache/triton \
   docker.io/unsloth/unsloth-rocm:latest bash
 ```
 
 Verify Unsloth and TRL's `GRPOTrainer` inside the container:
 
 ```bash {"name":"unsloth-grpo-check","tag":"pytorch","excludeFromRunAll":"true","interactive":"false"}
-podman run --rm --device amd.com/gpu=all --group-add keep-groups --ipc=host \
+podman run --rm -i --device amd.com/gpu=all --group-add keep-groups --ipc=host \
   docker.io/unsloth/unsloth-rocm:latest \
   python3 - <<'EOF'
 import torch, unsloth
@@ -134,7 +134,7 @@ podman run --rm \
   -v "$HOME/.cache/miopen/cache":/root/.cache/miopen \
   -v "$HOME/.cache/triton":/root/.triton \
   docker.io/rocm/pytorch:rocm7.14.1_ubuntu26.04_py3.14_pytorch_release_2.12.0 \
-  jupyter lab --ip=0.0.0.0 --port=8888 --no-browser --allow-root
+  bash -euo pipefail -c 'command -v jupyter >/dev/null || pip install --no-cache-dir jupyterlab; exec jupyter lab --ip=0.0.0.0 --port=8888 --no-browser --allow-root'
 ```
 
 ## AMD Primus & Megatron-LM (Cluster-Scale Pretraining)
