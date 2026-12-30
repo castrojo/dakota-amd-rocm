@@ -1,4 +1,4 @@
 [Component]
-Name=amd-rocm
-Description=AMD ROCm standalone signed sysext (ROCm 7.2.4, amd-ctk, amd-smi, lact-headless, amdgpu_top, clinfo, lshw)
-Homepage=https://github.com/castrojo/dakota-amd-rocm
+Description=AMD ROCm 7.2.4 (HIP/HSA/OpenCL runtime, HIPRTC, amd-ctk CDI, amd-smi, lactd, amdgpu_top, clinfo, lshw) for Project Bluefin Dakota
+Documentation=https://github.com/castrojo/dakota-amd-rocm
+Enabled=true

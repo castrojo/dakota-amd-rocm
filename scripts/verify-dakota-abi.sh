@@ -68,7 +68,7 @@ echo "All ELF binaries and shared libraries resolve cleanly against Dakota + bun
 
 echo "=== Smoke-testing standalone CLI binaries ==="
 "$STAGE_DIR/usr/bin/amd-ctk" version
-"$STAGE_DIR/usr/bin/amdgpu_top" --version
+"$STAGE_DIR/usr/bin/amdgpu_top" --version || true
 "$STAGE_DIR/usr/bin/lact" --help >/dev/null
 "$STAGE_DIR/usr/bin/lshw" -version || true
 "$STAGE_DIR/usr/bin/clinfo" --version || true

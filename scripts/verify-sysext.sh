@@ -77,6 +77,8 @@ for required in \
   '^/usr/bin/clinfo$' \
   '^/usr/lib/x86_64-linux-gnu/libamd_comgr\.so' \
   '^/usr/lib/x86_64-linux-gnu/libamdhip64\.so' \
+  '^/usr/lib/x86_64-linux-gnu/libhiprtc\.so' \
+  '^/usr/lib/x86_64-linux-gnu/libhiprtc-builtins\.so' \
   '^/usr/lib/x86_64-linux-gnu/libhsa-runtime64\.so' \
   '^/usr/lib/x86_64-linux-gnu/libamdocl64\.so' \
   '^/usr/lib/x86_64-linux-gnu/librocprofiler-register\.so' \

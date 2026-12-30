@@ -1,20 +1,16 @@
 [Transfer]
-ProtectVersion=%A
 Verify=yes
+ChangeLog=https://github.com/castrojo/dakota-amd-rocm/releases/tag/v@v
 
 [Source]
 Type=url-file
-Path=https://github.com/castrojo/dakota-amd-rocm/releases/latest/download
+Path=https://github.com/castrojo/dakota-amd-rocm/releases/latest/download/
 MatchPattern=amd-rocm-@v-%a.raw.zst
 
 [Target]
 Type=regular-file
-Path=/var/lib/extensions
-MatchPattern=amd-rocm-@v-%a.raw
-CurrentSymlink=/var/lib/extensions/amd-rocm.raw.v
+Path=/var/lib/extensions/amd-rocm.raw.v
+MatchPattern=amd-rocm_@v.raw
 Mode=0444
 ReadOnly=yes
 InstancesMax=2
-
-[ChangeLog]
-URL=https://github.com/castrojo/dakota-amd-rocm/releases/tag/v@v

@@ -65,7 +65,7 @@ jobs:
             printf '#!/bin/sh\n' > "$tmp/stage/usr/bin/$f"
             chmod 0755 "$tmp/stage/usr/bin/$f"
           done
-          for lib in libamd_comgr.so.3 libamdhip64.so.7 libhsa-runtime64.so.1 libamdocl64.so.7 librocprofiler-register.so.0 libdrm_amdgpu.so.1 libamd_smi.so.26; do
+          for lib in libamd_comgr.so.3 libamdhip64.so.7 libhiprtc.so.7 libhiprtc-builtins.so.7 libhsa-runtime64.so.1 libamdocl64.so.7 librocprofiler-register.so.0 libdrm_amdgpu.so.1 libamd_smi.so.26; do
             touch "$tmp/stage/usr/lib/x86_64-linux-gnu/$lib"
           done
           cp files/amd-rocm/amdocl64.icd "$tmp/stage/usr/lib/x86_64-linux-gnu/GL/default/OpenCL/vendors/amdocl64.icd"

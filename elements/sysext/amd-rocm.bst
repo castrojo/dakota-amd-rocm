@@ -151,6 +151,8 @@ config:
     for pkg_pat in \
       "comgr:libamd_comgr.so" \
       "hip-runtime-amd:libamdhip64.so" \
+      "hip-runtime-amd:libhiprtc.so" \
+      "hip-runtime-amd:libhiprtc-builtins.so" \
       "hsa-rocr:libhsa-runtime64.so" \
       "rocm-opencl:libamdocl64.so" \
       "rocprofiler-register:librocprofiler-register.so" \
