@@ -63,8 +63,11 @@ sources:
   directory: host-files
 
 build-depends:
+- core/sandbox-tools.bst
 - freedesktop-sdk.bst:public-stacks/runtime-minimal.bst
 - freedesktop-sdk.bst:components/binutils.bst
+- freedesktop-sdk.bst:components/findutils.bst
+- freedesktop-sdk.bst:components/grep.bst
 - freedesktop-sdk.bst:components/tar.bst
 - freedesktop-sdk.bst:components/xz.bst
 - freedesktop-sdk.bst:components/zstd.bst
