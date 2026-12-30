@@ -56,6 +56,7 @@ sources:
 - kind: tar
   url: github_files:Umio-Yasuno/amdgpu_top/releases/download/v0.11.5/amdgpu_top-0.11.5-x86_64-unknown-linux-gnu.tar.gz
   ref: 5efd0b981d045096530d71536c02373d579f438e8bc7fa525fd7f031be326b54
+  base-dir: ''
   directory: amdgpu-top
 - kind: local
   path: files/amd-rocm
