@@ -1,0 +1,2 @@
+# Ensure desktop users in render or active local sessions can access AMD KFD compute.
+KERNEL=="kfd", SUBSYSTEM=="kfd", MODE="0660", GROUP="render", TAG+="uaccess"
