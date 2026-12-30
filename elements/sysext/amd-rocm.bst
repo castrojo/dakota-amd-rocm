@@ -12,7 +12,7 @@ kind: manual
 
 variables:
   extension: amd-rocm
-  extension-version: '2026.12.30'
+  extension-version: '2026.12.30.1'
   rocm_ver: '7.2.4'
   strip-binaries: ''
 
