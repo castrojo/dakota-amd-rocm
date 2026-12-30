@@ -12,7 +12,7 @@ kind: manual
 
 variables:
   extension: amd-rocm
-  extension-version: '2026.12.29'
+  extension-version: '2026.12.30'
   rocm_ver: '7.2.4'
   strip-binaries: ''
 
@@ -50,8 +50,8 @@ sources:
   ref: 7d569f375a1b92b348af1133f535752ff35c0c9ac289c76fbcbe35cdb65f55db
   filename: amd-smi-lib.deb
 - kind: remote
-  url: radeon_repo:amd-container-toolkit/apt/pool/main/a/amd-container-toolkit/amd-container-toolkit_1.4.0~26.04_amd64.deb
-  ref: 3a28101eb11030669519df6a04454893f9bc263383c832e0b8fe72ed2b454a77
+  url: radeon_repo:amd-container-toolkit/apt/pool/main/a/amd-container-toolkit/amd-container-toolkit_1.3.0~26.04_amd64.deb
+  ref: 05fb1232c94d138acc176402b2d3d9d2f2b28f243bff301ad454834fc24ec91e
   filename: amd-container-toolkit.deb
 - kind: remote
   url: github_files:ilya-zlobintsev/LACT/releases/download/v0.10.2/lact-headless-0.10.2-0.amd64.ubuntu-2604.deb
