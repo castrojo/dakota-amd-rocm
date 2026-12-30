@@ -43,6 +43,11 @@ install -Dm644 files/amd-rocm/amd-device-metrics-exporter.container \
   "$tmp/stage/usr/share/amd-rocm/quadlets/amd-device-metrics-exporter.container"
 install -Dm644 files/amd-rocm/amd-rocm.Brewfile \
   "$tmp/stage/usr/share/ublue-os/homebrew/preinstall.d/amd-rocm.Brewfile"
+install -Dm755 scripts/menu-entry.sh "$tmp/stage/usr/libexec/amd-rocm-menu"
+install -Dm755 files/amd-rocm/50-amd-rocm-menu.sh "$tmp/stage/usr/share/ublue-os/user-setup.hooks.d/50-amd-rocm-menu.sh"
+install -Dm644 files/amd-rocm/amd-rocm-menu.service "$tmp/stage/usr/lib/systemd/user/amd-rocm-menu.service"
+mkdir -p "$tmp/stage/usr/lib/systemd/user/graphical-session.target.wants"
+ln -sf ../amd-rocm-menu.service "$tmp/stage/usr/lib/systemd/user/graphical-session.target.wants/amd-rocm-menu.service"
 
 python3 scripts/build-docs.py --docs-dir docs --version v0.0.0 \
   --output "$tmp/stage/usr/share/doc/amd-rocm/index.html"

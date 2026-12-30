@@ -1,0 +1,12 @@
+[Unit]
+Description=Register AMD ROCm Documentation in GNOME Custom Command Menu
+After=graphical-session.target
+ConditionUser=!@system
+ConditionPathExists=/usr/share/doc/amd-rocm/index.html
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/amd-rocm-menu install
+
+[Install]
+WantedBy=graphical-session.target

@@ -65,6 +65,8 @@ sources:
 - kind: local
   path: files/amd-rocm
   directory: host-files
+- kind: local
+  path: scripts/menu-entry.sh
 
 build-depends:
 - core/sandbox-tools.bst
@@ -132,6 +134,11 @@ config:
     # AMD ROCm Homebrew preinstall drop-in (llmman + runme)
     install -Dm644 host-files/amd-rocm.Brewfile \
       "$usr/share/ublue-os/homebrew/preinstall.d/amd-rocm.Brewfile"
+    install -Dm755 menu-entry.sh "$usr/libexec/amd-rocm-menu"
+    install -Dm755 host-files/50-amd-rocm-menu.sh "$usr/share/ublue-os/user-setup.hooks.d/50-amd-rocm-menu.sh"
+    install -Dm644 host-files/amd-rocm-menu.service "$usr/lib/systemd/user/amd-rocm-menu.service"
+    mkdir -p "$usr/lib/systemd/user/graphical-session.target.wants"
+    ln -sf ../amd-rocm-menu.service "$usr/lib/systemd/user/graphical-session.target.wants/amd-rocm-menu.service"
 
     # Offline self-contained HTML documentation and Runme runbooks
     mkdir -p "$usr/share/doc"

@@ -98,6 +98,10 @@ for required in \
   '^/usr/share/doc/amd-rocm/index\.html$' \
   '^/usr/share/doc/amd-rocm/runbooks/01-overview\.md$' \
   '^/usr/share/doc/amd-rocm/runbooks/workloads/00-workload-catalog\.md$' \
+  '^/usr/libexec/amd-rocm-menu$' \
+  '^/usr/share/ublue-os/user-setup\.hooks\.d/50-amd-rocm-menu\.sh$' \
+  '^/usr/lib/systemd/user/amd-rocm-menu\.service$' \
+  '^/usr/lib/systemd/user/graphical-session\.target\.wants/amd-rocm-menu\.service$' \
   '^/usr/lib/extension-release\.d/extension-release\.amd-rocm$'
 do
   if ! grep -qE "$required" <<< "$LIST_OUT"; then
@@ -115,6 +119,7 @@ for forbidden_key in '^IMAGE_ID=' '^IMAGE_VERSION='; do
 done
 for key in \
   '^SYSEXT_SCOPE=system$' \
+  '^EXTENSION_RELOAD_MANAGER=1$' \
   '^SYSEXT_ID=amd-rocm$' \
   '^SYSEXT_VERSION_ID=' \
   '^ARCHITECTURE='
