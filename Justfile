@@ -32,9 +32,9 @@ install:
     sudo install -m 0644 sysupdate.amd-rocm.component /etc/sysupdate.amd-rocm.component
     sudo install -m 0644 sysupdate.amd-rocm.d/50-amd-rocm.transfer /etc/sysupdate.amd-rocm.d/50-amd-rocm.transfer
 
-    # Download, verify, enable systemd-sysext, and merge
+    # Download, verify, enable systemd-sysext + automatic update timer, and merge
     sudo /usr/lib/systemd/systemd-sysupdate --component=amd-rocm update
-    sudo systemctl enable --now systemd-sysext.service
+    sudo systemctl enable --now systemd-sysext.service systemd-sysupdate-update.timer
     sudo systemd-sysext --image-policy=root=signed refresh
 
     # Apply safe post-merge host refreshes
@@ -57,12 +57,18 @@ install:
     EOF
     sudo systemctl daemon-reload
 
+    # Integrate DEVICE_LIB_PATH, Homebrew PATH, llmman + runme (brew-preinstall), and command menu slot 22
+    ./scripts/session-integrate.sh install
+
     echo ""
-    echo "AMD ROCm sysext installed and active (ROCm 7.2.4, amd-ctk CDI, lactd, amd-smi, amdgpu_top, clinfo)."
+    echo "AMD ROCm sysext installed and active (ROCm 7.2.4, amd-ctk CDI, lactd, amd-smi, amdgpu_top, clinfo, llmman, runme)."
+    echo "Offline docs are available now from 'AMD ROCm Documentation' in the command menu."
+    amd-rocm-status || true
+    echo ""
+    echo "Note: Log out and back in once for 'memlock unlimited' (GPU DMA memory pinning) to take effect."
     echo "Tip: install the LACT GUI from Flathub if you want a graphical control app:"
     echo "  flatpak install flathub io.github.ilya_zlobintsev.LACT"
-    echo "Optional: enable automatic signed updates with:"
-    echo "  sudo systemctl enable --now systemd-sysupdate-update.timer"
+    echo "Automatic signed updates enabled via systemd-sysupdate-update.timer."
 
 # Remove the AMD ROCm sysext from Dakota
 uninstall:
@@ -76,18 +82,49 @@ uninstall:
       /var/lib/extensions/amd-rocm.raw.v \
       /etc/sysupdate.amd-rocm.component \
       /etc/sysupdate.amd-rocm.d \
-      /etc/verity.d/amd-rocm-sysext-verity.crt
+      /etc/verity.d/amd-rocm-sysext-verity.crt \
+      /etc/security/limits.d/99-amd-rocm-limits.conf
+    if ! compgen -G '/etc/sysupdate.*.component' >/dev/null && ! compgen -G '/etc/sysupdate.d/*.transfer' >/dev/null; then
+      sudo systemctl disable --now systemd-sysupdate-update.timer 2>/dev/null || true
+    fi
     sudo systemd-sysext refresh
     sudo systemctl daemon-reload
     sudo udevadm control --reload-rules
     sudo ldconfig
+    # Reconcile menu entry (slot 22), brew-preinstall (after unmerge), and live DEVICE_LIB_PATH
+    ./scripts/session-integrate.sh uninstall
     echo "AMD ROCm sysext removed (user data and /etc edits preserved)."
+
+# Build the self-contained single-file offline HTML docs into dist/docs/index.html
+docs:
+    python3 scripts/build-docs.py --docs-dir docs --version "{{version}}" --output dist/docs/index.html
+
+# Validate docs links, Runme cell names/tags, bash syntax, and forbidden terms (safe on localhost)
+docs-validate:
+    ./scripts/test-docs-runme.sh --mode=validate
+
+# Run no-GPU Runme CI checks (container manifests and Quadlet dry-runs)
+test-docs-ci:
+    ./scripts/test-docs-runme.sh --mode=ci
+
+# Run real-GPU Runme Hero Workload smoke tests on an AMD workstation (default tag: gpu-smoke)
+test-workloads tag="gpu-smoke":
+    ./scripts/test-docs-runme.sh --mode=gpu --tag="{{tag}}"
+
+# Add "AMD ROCm Documentation" under "Documentation" in the current user's command menu (slot 22)
+menu-install:
+    ./scripts/menu-entry.sh install
+
+# Remove "AMD ROCm Documentation" from the current user's command menu
+menu-uninstall:
+    ./scripts/menu-entry.sh uninstall
 
 # Static shell & Python validation (safe on localhost)
 lint:
-    bash -n scripts/*.sh
-    if command -v shellcheck >/dev/null 2>&1; then shellcheck scripts/*.sh; fi
-    python3 -m py_compile scripts/update-sources.py
+    bash -n scripts/*.sh files/amd-rocm/amd-rocm-status
+    if command -v shellcheck >/dev/null 2>&1; then shellcheck scripts/*.sh files/amd-rocm/amd-rocm-status; fi
+    python3 -m py_compile scripts/build-docs.py scripts/update-sources.py
+    python3 scripts/build-docs.py --docs-dir docs --check
     python3 scripts/update-sources.py --check-pins
 
 # Pack staged rootfs into a signed or unsigned EROFS + dm-verity sysext DDI
@@ -97,3 +134,7 @@ package key="" cert="":
 # Verify a built .raw sysext image
 verify raw cert="":
     ./scripts/verify-sysext.sh "{{raw}}" "{{cert}}"
+
+# Ephemeral dm-verity packaging smoke test (run in CI or cluster, never localhost)
+test-repart:
+    ./scripts/test-repart.sh

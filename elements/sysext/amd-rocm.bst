@@ -50,8 +50,8 @@ sources:
   ref: 7d569f375a1b92b348af1133f535752ff35c0c9ac289c76fbcbe35cdb65f55db
   filename: amd-smi-lib.deb
 - kind: remote
-  url: radeon_repo:amd-container-toolkit/apt/pool/main/a/amd-container-toolkit/amd-container-toolkit_1.4.0~24.04_amd64.deb
-  ref: 86a9f9629a156d97617bc76fb6a9bbad0517d81f3ac90b6da41783fbc2e4f468
+  url: radeon_repo:amd-container-toolkit/apt/pool/main/a/amd-container-toolkit/amd-container-toolkit_1.4.0~26.04_amd64.deb
+  ref: 3a28101eb11030669519df6a04454893f9bc263383c832e0b8fe72ed2b454a77
   filename: amd-container-toolkit.deb
 - kind: remote
   url: github_files:ilya-zlobintsev/LACT/releases/download/v0.10.2/lact-headless-0.10.2-0.amd64.ubuntu-2604.deb
@@ -77,6 +77,7 @@ build-depends:
 - freedesktop-sdk.bst:components/zstd.bst
 - freedesktop-sdk.bst:extensions/mesa/libdrm.bst
 - amd-rocm/clinfo.bst
+- amd-rocm/docs.bst
 - amd-rocm/lshw.bst
 
 config:
@@ -122,6 +123,19 @@ config:
     # Helper tools compiled from source
     install -Dm755 /usr/bin/clinfo "$usr/bin/clinfo"
     install -Dm755 /usr/bin/lshw "$usr/bin/lshw"
+    install -Dm755 host-files/amd-rocm-status "$usr/bin/amd-rocm-status"
+
+    # Rootless Podman Quadlet template for AMD Device Metrics Exporter
+    install -Dm644 host-files/amd-device-metrics-exporter.container \
+      "$usr/share/amd-rocm/quadlets/amd-device-metrics-exporter.container"
+
+    # AMD ROCm Homebrew preinstall drop-in (llmman + runme)
+    install -Dm644 host-files/amd-rocm.Brewfile \
+      "$usr/share/ublue-os/homebrew/preinstall.d/amd-rocm.Brewfile"
+
+    # Offline self-contained HTML documentation and Runme runbooks
+    mkdir -p "$usr/share/doc"
+    cp -a /usr/share/doc/amd-rocm "$usr/share/doc/"
 
     # amdgpu_top prebuilt tarball
     amdgpu_top_bin="$(find amdgpu-top -type f -name amdgpu_top | head -n1)"
@@ -250,3 +264,18 @@ config:
     SYSEXT_VERSION_ID=%{extension-version}
     EXTENSION_RELOAD_MANAGER=1
     EOF
+
+    # Safety invariants: never shadow /usr/sbin, /usr/lib/os-release, /etc, or host gschemas
+    for forbidden in \
+      "$root/etc" \
+      "$usr/sbin" \
+      "$usr/lib/os-release" \
+      "$usr/share/glib-2.0/schemas"
+    do
+      if [ -e "$forbidden" ]; then
+        echo "ERROR: Forbidden path in sysext tree: $forbidden" >&2
+        exit 1
+      fi
+    done
+
+    chmod -R u=rwX,go=rX "$usr"

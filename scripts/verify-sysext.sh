@@ -68,6 +68,7 @@ done
 for required in \
   '^/usr/bin/amd-ctk$' \
   '^/usr/bin/amd-container-runtime$' \
+  '^/usr/bin/amd-rocm-status$' \
   '^/usr/bin/amd-smi$' \
   '^/usr/bin/amdgpu_top$' \
   '^/usr/bin/lact$' \
@@ -92,6 +93,11 @@ for required in \
   '^/usr/lib/tmpfiles\.d/amd-rocm\.conf$' \
   '^/usr/lib/environment\.d/60-amd-rocm\.conf$' \
   '^/usr/share/amd-rocm/99-amd-rocm-limits\.conf$' \
+  '^/usr/share/amd-rocm/quadlets/amd-device-metrics-exporter\.container$' \
+  '^/usr/share/ublue-os/homebrew/preinstall\.d/amd-rocm\.Brewfile$' \
+  '^/usr/share/doc/amd-rocm/index\.html$' \
+  '^/usr/share/doc/amd-rocm/runbooks/01-overview\.md$' \
+  '^/usr/share/doc/amd-rocm/runbooks/workloads/00-workload-catalog\.md$' \
   '^/usr/lib/extension-release\.d/extension-release\.amd-rocm$'
 do
   if ! grep -qE "$required" <<< "$LIST_OUT"; then

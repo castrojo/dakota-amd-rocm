@@ -296,15 +296,25 @@ def _replace_source_pin(text: str, url_prefix: str, new_url: str, new_ref: str, 
     return pattern.sub(rf"\g<1>{new_url}\g<3>{new_ref}", text, count=1)
 
 
+def _fetch_apt_index(base_url: str, suites: tuple[str, ...] = ("resolute", "noble")) -> tuple[str, str]:
+    last_err: Exception | None = None
+    for suite in suites:
+        url = f"{base_url}/dists/{suite}/main/binary-amd64/Packages"
+        try:
+            return suite, _http_get_text(url)
+        except Exception as err:
+            last_err = err
+    raise RuntimeError(f"Could not fetch Packages index under {base_url} for suites {suites}: {last_err}")
+
+
 def track_rocm() -> None:
     sysext_path = ROOT / "elements" / SYSEXT_EL
     text = sysext_path.read_text(encoding="utf-8")
 
-    # Track latest ROCm APT release
+    # Track latest ROCm APT release (prefer Ubuntu 26.04 resolute, fall back to 24.04 noble)
     rocm_ver = _resolve_rocm_versions()
-    rocm_index = _http_get_text(
-        f"{RADEON_REPO}/rocm/apt/{rocm_ver}/dists/noble/main/binary-amd64/Packages"
-    )
+    rocm_suite, rocm_index = _fetch_apt_index(f"{RADEON_REPO}/rocm/apt/{rocm_ver}")
+    print(f"ROCm {rocm_ver}: using APT suite '{rocm_suite}'")
     pkgs = _parse_deb_packages(rocm_index)
     rocm_map = (
         ("comgr", f"comgr{rocm_ver}"),
@@ -343,10 +353,9 @@ def track_rocm() -> None:
         flags=re.MULTILINE,
     )
 
-    # Track latest amd-container-toolkit
-    ctk_index = _http_get_text(
-        f"{RADEON_REPO}/amd-container-toolkit/apt/dists/noble/main/binary-amd64/Packages"
-    )
+    # Track latest amd-container-toolkit (prefer Ubuntu 26.04 resolute, fall back to 24.04 noble)
+    ctk_suite, ctk_index = _fetch_apt_index(f"{RADEON_REPO}/amd-container-toolkit/apt")
+    print(f"amd-container-toolkit: using APT suite '{ctk_suite}'")
     ctk_pkgs = _parse_deb_packages(ctk_index)
     if "amd-container-toolkit" in ctk_pkgs:
         filename, sha256 = ctk_pkgs["amd-container-toolkit"]
