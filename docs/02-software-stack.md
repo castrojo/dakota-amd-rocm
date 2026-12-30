@@ -54,7 +54,7 @@ The sysext lives strictly under `/usr` (zero `/etc`, zero `/usr/sbin`, zero `/us
 | `/usr/lib/amdgcn/bitcode` | ROCm device bitcode libraries (`DEVICE_LIB_PATH`) |
 | `/usr/lib/environment.d/60-amd-rocm.conf` | Sets `DEVICE_LIB_PATH=/usr/lib/amdgcn/bitcode` |
 | `/usr/lib/x86_64-linux-gnu/GL/default/OpenCL/vendors/amdocl64.icd` | OpenCL ICD registration for Freedesktop SDK ICD loader on Project Bluefin |
-| `/usr/lib/udev/rules.d/71-amd-rocm-kfd.rules` | Sets `/dev/kfd` to `0660`, group `render`, `TAG+="uaccess"` |
+| `/usr/lib/udev/rules.d/71-amd-rocm-kfd.rules` | Sets `/dev/kfd` to `0666`, group `render`, `TAG+="uaccess"` (matches systemd `50-udev-default.rules`) |
 | `/usr/lib/tmpfiles.d/amd-rocm.conf` | `C` rule seeding `/etc/security/limits.d/99-amd-rocm-limits.conf` (`memlock unlimited`, `nofile 1048576`) |
 | `/usr/lib/systemd/system-preset/80-amd-rocm.preset` | Enables `amd-ctk-cdi.service` and `lactd.service` |
 | `/usr/share/polkit-1/actions/io.github.ilya_zlobintsev.LACT.policy` | Polkit authorization for LACT profile hooks |

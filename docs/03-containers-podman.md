@@ -27,7 +27,7 @@ amd-ctk cdi list
 
 ## Why `--group-add keep-groups` Matters
 
-The host udev rule `71-amd-rocm-kfd.rules` exposes `/dev/kfd` with mode `0660`, group `render`, and `TAG+="uaccess"` so desktop users can access compute nodes directly. Inside a rootless Podman container, however, user-namespace mapping drops supplementary host groups unless you pass **`--group-add keep-groups`**.
+The host udev rule `71-amd-rocm-kfd.rules` keeps `/dev/kfd` at mode `0666`, group `render`, and `TAG+="uaccess"` (matching systemd's `50-udev-default.rules` so both `amd-smi`'s `stat()`-based check and desktop users work out of the box). For host setups that restrict `/dev/kfd` or `/dev/dri` to `0660` (e.g. `render`/`video` groups), rootless Podman user-namespace mapping drops supplementary host groups unless you pass **`--group-add keep-groups`**.
 
 Always include both flags when running AMD GPU containers rootlessly:
 

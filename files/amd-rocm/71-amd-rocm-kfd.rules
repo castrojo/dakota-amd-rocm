@@ -1,2 +1,3 @@
-# Ensure desktop users in render or active local sessions can access AMD KFD compute.
-KERNEL=="kfd", SUBSYSTEM=="kfd", MODE="0660", GROUP="render", TAG+="uaccess"
+# Match systemd 50-udev-default.rules (0666) for /dev/kfd so amd-smi's stat()-based
+# permission check and rootless Podman work without requiring the render group.
+KERNEL=="kfd", SUBSYSTEM=="kfd", MODE="0666", GROUP="render", TAG+="uaccess"
